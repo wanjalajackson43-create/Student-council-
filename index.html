@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Student Council Registration</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+background: #0b1220; color: #fff; min-height: 100vh;
+display: flex; align-items: center; justify-content: center; padding: 20px;
+}
+.card {
+width: 100%; max-width: 480px; background: #1e293b;
+border-radius: 16px; padding: 28px 24px;
+box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+}
+h2 { text-align: center; margin-bottom: 20px; font-size: 1.5rem; }
+.error-box {
+background: #b91c1c; color: #fff; padding: 12px; border-radius: 8px;
+margin-bottom: 14px; font-size: 0.95rem; display: none;
+}
+.success-box {
+background: #15803d; color: #fff; padding: 16px; border-radius: 8px;
+margin-top: 16px; text-align: center; font-size: 1rem; line-height: 1.5; display: none;
+}
+input {
+width: 100%; padding: 12px; margin: 8px 0; border: none; border-radius: 8px;
+background: #f8fafc; color: #0f172a; font-size: 1rem; outline: none;
+}
+input:focus { box-shadow: 0 0 0 2px #14b8a6; }
+button {
+width: 100%; padding: 13px; margin-top: 12px; background: #14b8a6;
+color: #000; font-weight: bold; font-size: 1rem; border: none;
+border-radius: 8px; cursor: pointer;
+}
+button:disabled { background: #64748b; cursor: not-allowed; }
+.small { font-size: 12px; color: #94a3b8; text-align: center; margin-top: 12px; }
+</style>
+</head>
+<body>
+<div class="card">
+<h2>Student Council Registration</h2>
+<div id="errorBox" class="error-box"></div>
+<input id="fullName" type="text" placeholder="Full Name" required>
+<input id="studentId" type="text" placeholder="Student ID (e.g. AEL6/26374/25S)" required>
+<input id="phone" type="tel" placeholder="Safaricom Phone Number" required>
+<input id="email" type="email" placeholder="Email Address" required>
+<input id="password" type="password" placeholder="Password" required>
+<button id="registerBtn" onclick="register()">Register</button>
+<div id="successBox" class="success-box">
+Your details have been captured.<br>Stay tuned for voting.
+</div>
+<p class="small">Valid Student IDs must end with /24J, /24M, /24S … /27S.</p>
+</div>
+<script>
+async function register() {
+const errorBox = document.getElementById("errorBox");
+const successBox = document.getElementById("successBox");
+const btn = document.getElementById("registerBtn");
+errorBox.style.display = "none";
+successBox.style.display = "none";
+const full_name = document.getElementById("fullName").value.trim();
+const student_id = document.getElementById("studentId").value.trim().toUpperCase();
+const phone = document.getElementById("phone").value.trim();
+const email = document.getElementById("email").value.trim().toLowerCase();
+const password = document.getElementById("password").value.trim();
+if (!full_name || !student_id || !phone || !email || !password) {
+errorBox.textContent = "Please fill in all fields.";
+errorBox.style.display = "block";
+return;
+}
+btn.disabled = true;
+btn.textContent = "Registering...";
+try {
+const res = await fetch("/.netlify/functions/register", {
+method: "POST",
+headers: { "Content-Type": "application/json" },
+body: JSON.stringify({ full_name, student_id, phone, email, password })
+});
+const data = await res.json();
+if (!res.ok) {
+errorBox.textContent = data.error || "Registration failed.";
+errorBox.style.display = "block";
+} else {
+successBox.style.display = "block";
+document.getElementById("fullName").value = "";
+document.getElementById("studentId").value = "";
+document.getElementById("phone").value = "";
+document.getElementById("email").value = "";
+document.getElementById("password").value = "";
+}
+} catch (err) {
+errorBox.textContent = "Network error: " + err.message;
+errorBox.style.display = "block";
+}
+btn.disabled = false;
+btn.textContent = "Register";
+}
+</script>
+</body>
+</html>
